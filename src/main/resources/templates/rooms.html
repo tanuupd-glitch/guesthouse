@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rooms - Guest House</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #1a1a1a; color: #ffffff; }
+        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #cc0000; font-size: 22px; }
+        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 8px 16px; border-radius: 5px; font-size: 14px; }
+        .navbar a:hover { background-color: #990000; }
+        .container { padding: 30px; }
+        h2 { color: #cc0000; margin-bottom: 25px; font-size: 22px; border-bottom: 1px solid #cc0000; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; background-color: #2a2a2a; border-radius: 8px; overflow: hidden; }
+        th { background-color: #cc0000; padding: 12px; text-align: left; font-size: 14px; }
+        td { padding: 12px; border-bottom: 1px solid #444; font-size: 14px; }
+        tr:hover { background-color: #3a0000; }
+        .status-available { color: #00cc00; font-weight: bold; }
+        .status-occupied { color: #ff4444; font-weight: bold; }
+
+        .search-box { background-color: #2a2a2a; border: 1px solid #cc0000; border-radius: 10px; padding: 25px; max-width: 500px; margin-bottom: 30px; }
+        .search-box h3 { color: #cc0000; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        label { font-size: 13px; color: #aaaaaa; margin-bottom: 6px; display: block; }
+        input { width: 100%; padding: 10px 14px; background-color: #1a1a1a; border: 1px solid #555; border-radius: 6px; color: #ffffff; font-size: 14px; }
+        input:focus { outline: none; border-color: #cc0000; }
+        .btn { padding: 10px 25px; background-color: #cc0000; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn:hover { background-color: #990000; }
+
+        .guest-details { background-color: #2a2a2a; border: 1px solid #cc0000; border-radius: 10px; padding: 25px; max-width: 500px; margin-top: 20px; }
+        .guest-details h3 { color: #cc0000; margin-bottom: 15px; }
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #444; }
+        .detail-label { color: #aaaaaa; font-size: 13px; }
+        .detail-value { color: #ffffff; font-size: 13px; font-weight: bold; }
+
+        .error-msg { background-color: #4a0000; color: #ff6666; padding: 10px; border-radius: 6px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏨 Guest House Management</h1>
+        <a th:href="@{/dashboard}">← Dashboard</a>
+    </div>
+
+    <div class="container">
+
+        <!-- ADMIN VIEW -->
+        <div th:if="${isAdmin}">
+            <h2>🛏️ All Rooms</h2>
+            <table>
+                <tr>
+                    <th>Room ID</th>
+                    <th>Room Number</th>
+                    <th>Floor</th>
+                    <th>Type</th>
+                    <th>City</th>
+                    <th>Status</th>
+                </tr>
+                <tr th:each="room : ${rooms}">
+                    <td th:text="${room.id}"></td>
+                    <td th:text="${room.roomNumber}"></td>
+                    <td th:text="${room.floorNumber}"></td>
+                    <td th:text="${room.roomType}"></td>
+                    <td th:text="${room.city}"></td>
+                    <td>
+                        <span th:if="${room.status == 'available'}" class="status-available">✅ Available</span>
+                        <span th:if="${room.status == 'occupied'}" class="status-occupied">🔴 Occupied</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- GUEST VIEW -->
+        <div th:if="${!isAdmin}">
+            <h2>🔍 Find My Booking</h2>
+            <div class="search-box">
+                <h3>Enter your details</h3>
+                <form th:action="@{/rooms/search}" method="post">
+                    <div class="form-group">
+                        <label>Booking ID</label>
+                        <input type="text" name="bookingId" placeholder="Enter your booking ID"/>
+                    </div>
+                    <div class="form-group">
+                        <label>OR Mobile Number</label>
+                        <input type="text" name="mobile" placeholder="Enter your mobile number"/>
+                    </div>
+                    <button type="submit" class="btn">🔍 Search</button>
+                </form>
+
+                <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+            </div>
+
+            <!-- Guest Details -->
+            <div th:if="${booking != null}" class="guest-details">
+                <h3>✅ Booking Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Name</span>
+                    <span class="detail-value" th:text="${booking.name}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Mobile</span>
+                    <span class="detail-value" th:text="${booking.mobile}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Booking ID</span>
+                    <span class="detail-value" th:text="${booking.bookingId}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Room Type</span>
+                    <span class="detail-value" th:text="${booking.roomType}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">From Date</span>
+                    <span class="detail-value" th:text="${booking.fromDate}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">To Date</span>
+                    <span class="detail-value" th:text="${booking.toDate}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value" th:text="${booking.status}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

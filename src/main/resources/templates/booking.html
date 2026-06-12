@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking - Guest House</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #1a1a1a; color: #ffffff; }
+        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #cc0000; font-size: 22px; }
+        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 8px 16px; border-radius: 5px; font-size: 14px; }
+        .navbar a:hover { background-color: #990000; }
+        .container { padding: 30px; max-width: 900px; margin: 0 auto; }
+        h2 { color: #cc0000; margin-bottom: 25px; font-size: 22px; border-bottom: 1px solid #cc0000; padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 13px; color: #aaaaaa; margin-bottom: 6px; }
+        input, select { padding: 10px 14px; background-color: #2a2a2a; border: 1px solid #555; border-radius: 6px; color: #ffffff; font-size: 14px; }
+        input:focus, select:focus { outline: none; border-color: #cc0000; }
+        select option { background-color: #2a2a2a; }
+        .btn { padding: 12px 30px; background-color: #cc0000; color: #ffffff; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px; }
+        .btn:hover { background-color: #990000; }
+        .available-rooms { margin-top: 30px; }
+        .available-rooms h3 { color: #cc0000; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; background-color: #2a2a2a; border-radius: 8px; overflow: hidden; }
+        th { background-color: #cc0000; padding: 12px; text-align: left; font-size: 14px; }
+        td { padding: 12px; border-bottom: 1px solid #444; font-size: 14px; }
+        tr:hover { background-color: #3a0000; }
+        .confirm-btn { padding: 8px 16px; background-color: #cc0000; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .confirm-btn:hover { background-color: #990000; }
+        .booking-success { background-color: #1a3a1a; border: 1px solid #00cc00; border-radius: 8px; padding: 20px; margin-top: 20px; text-align: center; }
+        .booking-success h3 { color: #00cc00; font-size: 20px; margin-bottom: 10px; }
+        .booking-success p { color: #aaaaaa; margin: 5px 0; }
+        .booking-success .booking-id { color: #cc0000; font-size: 24px; font-weight: bold; margin: 10px 0; }
+        .error-msg { background-color: #4a0000; color: #ff6666; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏨 Guest House Management</h1>
+        <a th:href="@{/dashboard}">← Dashboard</a>
+    </div>
+
+    <div class="container">
+        <h2>📋 New Booking</h2>
+
+        <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+
+        <!-- Booking Success -->
+        <div th:if="${bookingId != null}" class="booking-success">
+            <h3>✅ Booking Confirmed!</h3>
+            <p>Your Booking ID is:</p>
+            <div class="booking-id" th:text="${bookingId}"></div>
+            <p>Please save this ID for future reference.</p>
+            <br/>
+            <a href="/booking" class="btn">Make Another Booking</a>
+        </div>
+
+        <!-- Booking Form -->
+        <div th:if="${bookingId == null}">
+            <form th:action="@{/booking/search}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" placeholder="Enter full name" required th:value="${formData != null ? formData.name : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="text" name="mobile" placeholder="Enter mobile number" required th:value="${formData != null ? formData.mobile : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="Enter email" th:value="${formData != null ? formData.email : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" name="address" placeholder="Enter address" th:value="${formData != null ? formData.address : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" placeholder="Enter city" th:value="${formData != null ? formData.city : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location" placeholder="Enter location" th:value="${formData != null ? formData.location : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" name="employeeId" placeholder="Enter employee ID" th:value="${formData != null ? formData.employeeId : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" name="designation" placeholder="Enter designation" th:value="${formData != null ? formData.designation : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" name="department" placeholder="Enter department" th:value="${formData != null ? formData.department : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Reference Code</label>
+                        <input type="text" name="referenceCode" placeholder="Enter reference code" th:value="${formData != null ? formData.referenceCode : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Type *</label>
+                        <select name="roomType" required>
+                            <option value="">-- Select Room Type --</option>
+                            <option value="Single">Single</option>
+                            <option value="Double">Double</option>
+                            <option value="Suite">Suite</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Persons *</label>
+                        <input type="number" name="noOfPersons" min="1" max="10" placeholder="Enter number" required th:value="${formData != null ? formData.noOfPersons : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>From Date *</label>
+                        <input type="date" name="fromDate" required th:value="${formData != null ? formData.fromDate : ''}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>To Date *</label>
+                        <input type="date" name="toDate" required th:value="${formData != null ? formData.toDate : ''}"/>
+                    </div>
+                </div>
+                <br/>
+                <button type="submit" class="btn">🔍 Search Available Rooms</button>
+            </form>
+
+            <!-- Available Rooms -->
+            <div th:if="${availableRooms != null}" class="available-rooms">
+                <h3>Available Rooms</h3>
+                <table>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Floor</th>
+                        <th>Type</th>
+                        <th>City</th>
+                        <th>Action</th>
+                    </tr>
+                    <tr th:each="room : ${availableRooms}">
+                        <td th:text="${room.roomNumber}"></td>
+                        <td th:text="${room.floorNumber}"></td>
+                        <td th:text="${room.roomType}"></td>
+                        <td th:text="${room.city}"></td>
+                        <td>
+                            <form th:action="@{/booking/confirm}" method="post">
+                                <input type="hidden" name="roomId" th:value="${room.id}"/>
+                                <input type="hidden" name="name" th:value="${formData != null ? formData.name : ''}"/>
+                                <input type="hidden" name="mobile" th:value="${formData != null ? formData.mobile : ''}"/>
+                                <input type="hidden" name="email" th:value="${formData != null ? formData.email : ''}"/>
+                                <input type="hidden" name="address" th:value="${formData != null ? formData.address : ''}"/>
+                                <input type="hidden" name="city" th:value="${formData != null ? formData.city : ''}"/>
+                                <input type="hidden" name="location" th:value="${formData != null ? formData.location : ''}"/>
+                                <input type="hidden" name="employeeId" th:value="${formData != null ? formData.employeeId : ''}"/>
+                                <input type="hidden" name="designation" th:value="${formData != null ? formData.designation : ''}"/>
+                                <input type="hidden" name="department" th:value="${formData != null ? formData.department : ''}"/>
+                                <input type="hidden" name="referenceCode" th:value="${formData != null ? formData.referenceCode : ''}"/>
+                                <input type="hidden" name="roomType" th:value="${formData != null ? formData.roomType : ''}"/>
+                                <input type="hidden" name="noOfPersons" th:value="${formData != null ? formData.noOfPersons : ''}"/>
+                                <input type="hidden" name="fromDate" th:value="${formData != null ? formData.fromDate : ''}"/>
+                                <input type="hidden" name="toDate" th:value="${formData != null ? formData.toDate : ''}"/>
+                                <button type="submit" class="confirm-btn">✅ Confirm</button>
+                            </form>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

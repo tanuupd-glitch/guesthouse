@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Guest List - Guest House</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #1a1a1a; color: #ffffff; }
+        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #cc0000; font-size: 22px; }
+        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 8px 16px; border-radius: 5px; font-size: 14px; }
+        .navbar a:hover { background-color: #990000; }
+        .container { padding: 30px; }
+        h2 { color: #cc0000; margin-bottom: 25px; font-size: 22px; border-bottom: 1px solid #cc0000; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; background-color: #2a2a2a; border-radius: 8px; overflow: hidden; }
+        th { background-color: #cc0000; padding: 12px; text-align: left; font-size: 14px; }
+        td { padding: 12px; border-bottom: 1px solid #444; font-size: 14px; }
+        tr:hover { background-color: #3a0000; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-bar input { padding: 10px 14px; background-color: #2a2a2a; border: 1px solid #555; border-radius: 6px; color: #ffffff; font-size: 14px; width: 300px; }
+        .search-bar input:focus { outline: none; border-color: #cc0000; }
+        .search-bar button { padding: 10px 20px; background-color: #cc0000; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
+        .search-bar button:hover { background-color: #990000; }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .badge-employee { background-color: #003366; color: #66aaff; }
+        .badge-guest { background-color: #1a3a1a; color: #66cc66; }
+        .no-access { text-align: center; padding: 50px; color: #aaaaaa; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏨 Guest House Management</h1>
+        <a th:href="@{/dashboard}">← Dashboard</a>
+    </div>
+
+    <div class="container">
+
+        <!-- ADMIN VIEW -->
+        <div th:if="${isAdmin}">
+            <h2>👥 Guest List</h2>
+
+            <div class="search-bar">
+                <form th:action="@{/guests/search}" method="get" style="display:flex; gap:10px;">
+                    <input type="text" name="query" placeholder="Search by name or mobile..." th:value="${query}"/>
+                    <button type="submit">🔍 Search</button>
+                </form>
+            </div>
+
+            <table>
+                <tr>
+                    <th>#</th>
+                    <th>Booking ID</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Room Type</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Employee ID</th>
+                    <th>Department</th>
+                    <th>Reference Code</th>
+                    <th>Status</th>
+                </tr>
+                <tr th:each="booking, stat : ${bookings}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${booking.bookingId}"></td>
+                    <td th:text="${booking.name}"></td>
+                    <td th:text="${booking.mobile}"></td>
+                    <td th:text="${booking.email}"></td>
+                    <td th:text="${booking.roomType}"></td>
+                    <td th:text="${booking.fromDate}"></td>
+                    <td th:text="${booking.toDate}"></td>
+                    <td th:text="${booking.employeeId}"></td>
+                    <td th:text="${booking.department}"></td>
+                    <td th:text="${booking.referenceCode}"></td>
+                    <td th:text="${booking.status}"></td>
+                </tr>
+            </table>
+
+            <p th:if="${bookings.empty}" style="color:#aaaaaa; margin-top:20px; text-align:center;">No bookings found.</p>
+        </div>
+
+        <!-- NON ADMIN VIEW -->
+        <div th:if="${!isAdmin}" class="no-access">
+            <p>⛔ You don't have permission to view this page.</p>
+        </div>
+
+    </div>
+</body>
+</html>
