@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback - Guest House</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: radial-gradient(circle at top left, #2a0000 0%, #1a1a1a 40%); color: #ffffff; min-height: 100vh; }
+        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #ffffff; font-size: 22px; }
+        .navbar h1 span { color: #cc0000; }
+        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 9px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; }
+        .navbar a:hover { background-color: #990000; }
+        .container { padding: 40px; }
+        .page-eyebrow { color: #ff6666; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; }
+        .page-title { font-size: 28px; font-weight: 700; margin-bottom: 30px; }
+
+        .filter-bar { display: flex; gap: 14px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-bar select { padding: 11px 16px; background-color: #1f1f1f; border: 1px solid #444; border-radius: 8px; color: #ffffff; font-size: 14px; }
+        .filter-bar select option { background-color: #1f1f1f; }
+        .filter-bar button { padding: 11px 24px; background: linear-gradient(135deg, #cc0000, #990000); color: #ffffff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .filter-bar button:hover { opacity: 0.9; }
+
+        .summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; margin-bottom: 35px; max-width: 900px; }
+        .summary-card { background: linear-gradient(145deg, #262626, #1f1f1f); border: 1px solid #3a3a3a; border-radius: 12px; padding: 20px; text-align: center; }
+        .summary-value { font-size: 26px; font-weight: 800; color: #cc0000; margin-bottom: 4px; }
+        .summary-label { font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .feedback-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+        .feedback-card { background: linear-gradient(145deg, #262626, #1f1f1f); border: 1px solid #3a3a3a; border-radius: 14px; padding: 22px; transition: transform 0.2s; }
+        .feedback-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+
+        .feedback-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+        .feedback-guest { font-size: 15px; font-weight: 700; }
+        .feedback-bookingid { font-size: 11px; color: #888; margin-top: 2px; }
+        .feedback-date { font-size: 11px; color: #777; }
+
+        .stars { color: #ffaa00; font-size: 18px; letter-spacing: 2px; margin-bottom: 14px; }
+
+        .rating-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .rating-item { background: #1a1a1a; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+        .rating-item .label { color: #888; display: block; margin-bottom: 3px; }
+        .rating-item .stars-small { color: #ffaa00; font-size: 13px; }
+
+        .feedback-comment { background: #1a1a1a; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #ccc; line-height: 1.6; font-style: italic; }
+        .no-comment { color: #555; font-size: 12px; font-style: italic; }
+
+        .no-feedback { text-align: center; padding: 60px; color: #666; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏨 Guest House <span>Management</span></h1>
+        <a th:href="@{/dashboard}">← Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="page-eyebrow">Guest Satisfaction</div>
+        <div class="page-title">⭐ Feedback</div>
+
+        <div class="summary-row">
+            <div class="summary-card">
+                <div class="summary-value" th:text="${totalFeedback}"></div>
+                <div class="summary-label">Total Feedback</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value" th:text="${avgRating}"></div>
+                <div class="summary-label">Avg Overall Rating</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value" th:text="${avgCleanliness}"></div>
+                <div class="summary-label">Avg Cleanliness</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value" th:text="${avgStaff}"></div>
+                <div class="summary-label">Avg Staff</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value" th:text="${avgFood}"></div>
+                <div class="summary-label">Avg Food</div>
+            </div>
+        </div>
+
+        <form th:action="@{/feedback}" method="get" class="filter-bar">
+            <select name="ratingFilter">
+                <option value="all" th:selected="${ratingFilter == null or ratingFilter == 'all'}">All Ratings</option>
+                <option value="5" th:selected="${ratingFilter == '5'}">5 Stars</option>
+                <option value="4" th:selected="${ratingFilter == '4'}">4 Stars</option>
+                <option value="3" th:selected="${ratingFilter == '3'}">3 Stars</option>
+                <option value="2" th:selected="${ratingFilter == '2'}">2 Stars</option>
+                <option value="1" th:selected="${ratingFilter == '1'}">1 Star</option>
+            </select>
+            <select name="sortBy">
+                <option value="newest" th:selected="${sortBy == null or sortBy == 'newest'}">Newest First</option>
+                <option value="oldest" th:selected="${sortBy == 'oldest'}">Oldest First</option>
+                <option value="highest" th:selected="${sortBy == 'highest'}">Highest Rating</option>
+                <option value="lowest" th:selected="${sortBy == 'lowest'}">Lowest Rating</option>
+            </select>
+            <button type="submit">Apply</button>
+        </form>
+
+        <div th:if="${feedbackList.empty}" class="no-feedback">No feedback found.</div>
+
+        <div class="feedback-grid">
+            <div th:each="fb : ${feedbackList}" class="feedback-card">
+                <div class="feedback-header">
+                    <div>
+                        <div class="feedback-guest" th:text="${fb.guestName}"></div>
+                        <div class="feedback-bookingid" th:text="'Booking: ' + ${fb.bookingId}"></div>
+                    </div>
+                    <div class="feedback-date" th:text="${fb.submittedAt}"></div>
+                </div>
+
+                <div class="stars" th:text="${'★'.repeat(fb.rating)} + ${'☆'.repeat(5 - fb.rating)}"></div>
+
+                <div class="rating-breakdown">
+                    <div class="rating-item">
+                        <span class="label">Cleanliness</span>
+                        <span class="stars-small" th:text="${'★'.repeat(fb.cleanlinessRating)}"></span>
+                    </div>
+                    <div class="rating-item">
+                        <span class="label">Staff</span>
+                        <span class="stars-small" th:text="${'★'.repeat(fb.staffRating)}"></span>
+                    </div>
+                    <div class="rating-item">
+                        <span class="label">Food</span>
+                        <span class="stars-small" th:text="${'★'.repeat(fb.foodRating)}"></span>
+                    </div>
+                </div>
+
+                <div th:if="${fb.comments != null and !fb.comments.isEmpty()}" class="feedback-comment" th:text="'\u201c' + ${fb.comments} + '\u201d'"></div>
+                <div th:if="${fb.comments == null or fb.comments.isEmpty()}" class="no-comment">No comments left.</div>
+            </div>
+        </div>
+    </div>
+    <div style="position:fixed; bottom:10px; right:14px; color:#666; font-size:11px; z-index:10;">Developed by Tanushree</div>
+</body>
+</html>

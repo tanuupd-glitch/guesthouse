@@ -5,20 +5,63 @@
     <title>Rooms - Guest House</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #1a1a1a; color: #ffffff; }
-        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
-        .navbar h1 { color: #cc0000; font-size: 22px; }
-        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 8px 16px; border-radius: 5px; font-size: 14px; }
+        body { background: radial-gradient(circle at top left, #2a0000 0%, #1a1a1a 40%); color: #ffffff; min-height: 100vh; }
+        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(204,0,0,0.15); }
+        .navbar h1 { color: #ffffff; font-size: 22px; }
+        .navbar h1 span { color: #cc0000; }
+        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 9px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; }
         .navbar a:hover { background-color: #990000; }
-        .container { padding: 30px; }
+        .container { padding: 40px; }
         h2 { color: #cc0000; margin-bottom: 25px; font-size: 22px; border-bottom: 1px solid #cc0000; padding-bottom: 10px; }
-        table { width: 100%; border-collapse: collapse; background-color: #2a2a2a; border-radius: 8px; overflow: hidden; }
-        th { background-color: #cc0000; padding: 12px; text-align: left; font-size: 14px; }
-        td { padding: 12px; border-bottom: 1px solid #444; font-size: 14px; }
-        tr:hover { background-color: #3a0000; }
-        .status-available { color: #00cc00; font-weight: bold; }
-        .status-occupied { color: #ff4444; font-weight: bold; }
 
+        .legend { display: flex; gap: 25px; margin-bottom: 30px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #aaa; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .dot-available { background: #00cc00; }
+        .dot-reserved { background: #ffaa00; }
+        .dot-occupied { background: #ff4444; }
+
+        .floor-block { margin-bottom: 40px; }
+        .floor-label { display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(90deg, #cc0000, transparent); padding: 10px 20px; border-radius: 8px; font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; max-width: 1200px; }
+
+        .room-card { border-radius: 14px; padding: 22px 16px; cursor: pointer; transition: all 0.25s ease; text-align: center; border: 2px solid; position: relative; }
+        .room-card.available { background: linear-gradient(145deg, #0d2e0d, #0a1f0a); border-color: #00cc00; }
+        .room-card.reserved { background: linear-gradient(145deg, #2e1f00, #1f1500); border-color: #ffaa00; }
+        .room-card.occupied { background: linear-gradient(145deg, #2e0000, #1f0000); border-color: #ff4444; }
+        .room-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.4); }
+
+        .room-number { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
+        .room-card.available .room-number { color: #00cc00; }
+        .room-card.reserved .room-number { color: #ffaa00; }
+        .room-card.occupied .room-number { color: #ff4444; }
+
+        .room-type { font-size: 12px; color: #999; margin-bottom: 12px; }
+        .status-pill { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .room-card.available .status-pill { background: rgba(0,204,0,0.15); color: #00cc00; }
+        .room-card.reserved .status-pill { background: rgba(255,170,0,0.15); color: #ffaa00; }
+        .room-card.occupied .status-pill { background: rgba(255,68,68,0.15); color: #ff4444; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.75); z-index: 999; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #1f1f1f; border: 1px solid #cc0000; border-radius: 16px; padding: 30px; width: 440px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { color: #cc0000; font-size: 20px; }
+        .modal-close-x { background: none; border: none; color: #888; font-size: 22px; cursor: pointer; }
+        .modal-close-x:hover { color: #fff; }
+        .modal-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #3a3a3a; font-size: 13px; }
+        .modal-row span:first-child { color: #888; }
+        .booking-entry { background: #262626; border: 1px solid #3a3a3a; border-radius: 8px; padding: 14px; margin-top: 12px; font-size: 13px; line-height: 1.8; }
+        .booking-entry-title { color: #cc0000; font-weight: 700; margin-bottom: 6px; font-size: 13px; }
+        .modal-no-bookings { color: #555; font-size: 13px; margin-top: 14px; text-align: center; padding: 20px; }
+        .force-checkout-link { display: block; margin-top: 16px; background: #cc0000; color: white; padding: 10px; border-radius: 8px; text-decoration: none; text-align: center; font-weight: 700; font-size: 14px; }
+        .force-checkout-link:hover { background: #990000; }
+        .modal-close-btn { width: 100%; padding: 10px; background: #333; border: none; border-radius: 8px; color: #aaa; cursor: pointer; margin-top: 10px; font-size: 14px; }
+        .modal-close-btn:hover { background: #444; color: #fff; }
+
+        /* Guest view */
         .search-box { background-color: #2a2a2a; border: 1px solid #cc0000; border-radius: 10px; padding: 25px; max-width: 500px; margin-bottom: 30px; }
         .search-box h3 { color: #cc0000; margin-bottom: 15px; }
         .form-group { margin-bottom: 15px; }
@@ -27,19 +70,17 @@
         input:focus { outline: none; border-color: #cc0000; }
         .btn { padding: 10px 25px; background-color: #cc0000; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
         .btn:hover { background-color: #990000; }
-
         .guest-details { background-color: #2a2a2a; border: 1px solid #cc0000; border-radius: 10px; padding: 25px; max-width: 500px; margin-top: 20px; }
         .guest-details h3 { color: #cc0000; margin-bottom: 15px; }
         .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #444; }
         .detail-label { color: #aaaaaa; font-size: 13px; }
         .detail-value { color: #ffffff; font-size: 13px; font-weight: bold; }
-
         .error-msg { background-color: #4a0000; color: #ff6666; padding: 10px; border-radius: 6px; margin-top: 15px; }
     </style>
 </head>
 <body>
     <div class="navbar">
-        <h1>🏨 Guest House Management</h1>
+        <h1>🏨 Guest House <span>Management</span></h1>
         <a th:href="@{/dashboard}">← Dashboard</a>
     </div>
 
@@ -48,27 +89,46 @@
         <!-- ADMIN VIEW -->
         <div th:if="${isAdmin}">
             <h2>🛏️ All Rooms</h2>
-            <table>
-                <tr>
-                    <th>Room ID</th>
-                    <th>Room Number</th>
-                    <th>Floor</th>
-                    <th>Type</th>
-                    <th>City</th>
-                    <th>Status</th>
-                </tr>
-                <tr th:each="room : ${rooms}">
-                    <td th:text="${room.id}"></td>
-                    <td th:text="${room.roomNumber}"></td>
-                    <td th:text="${room.floorNumber}"></td>
-                    <td th:text="${room.roomType}"></td>
-                    <td th:text="${room.city}"></td>
-                    <td>
-                        <span th:if="${room.status == 'available'}" class="status-available">✅ Available</span>
-                        <span th:if="${room.status == 'occupied'}" class="status-occupied">🔴 Occupied</span>
-                    </td>
-                </tr>
-            </table>
+
+            <div class="legend">
+                <div class="legend-item"><span class="dot dot-available"></span> Available</div>
+                <div class="legend-item"><span class="dot dot-reserved"></span> Reserved (future booking)</div>
+                <div class="legend-item"><span class="dot dot-occupied"></span> Occupied Now</div>
+            </div>
+
+            <div th:each="floorEntry : ${roomsByFloor}" class="floor-block">
+                <div class="floor-label">🏢 Floor <span th:text="${floorEntry.key}"></span></div>
+                <div class="room-grid">
+                    <div th:each="room : ${floorEntry.value}"
+                         th:class="'room-card ' + (${room.status == 'occupied'} ? 'occupied' : (!${roomBookingsMap.get(room.id).isEmpty()} ? 'reserved' : 'available'))"
+                         th:onclick="'openRoomModal(' + ${room.id} + ')'">
+                        <div class="room-number" th:text="${room.roomNumber}"></div>
+                        <div class="room-type" th:text="${room.roomType}"></div>
+                        <span class="status-pill"
+                              th:text="${room.status == 'occupied'} ? '🔴 Occupied' : (!${roomBookingsMap.get(room.id).isEmpty()} ? '📅 Reserved' : '✅ Available')"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden data blocks for JS modal -->
+            <div style="display:none;">
+                <div th:each="room : ${rooms}">
+                    <span th:id="'rn-' + ${room.id}" th:text="${room.roomNumber}"></span>
+                    <span th:id="'rt-' + ${room.id}" th:text="${room.roomType}"></span>
+                    <span th:id="'rf-' + ${room.id}" th:text="${room.floorNumber}"></span>
+                    <span th:id="'rs-' + ${room.id}" th:text="${room.status}"></span>
+                    <div th:each="b : ${roomBookingsMap.get(room.id)}"
+                         class="bdata"
+                         th:attr="data-room=${room.id},
+                                  data-name=${b.name},
+                                  data-mobile=${b.mobile},
+                                  data-bid=${b.bookingId},
+                                  data-from=${b.fromDate},
+                                  data-to=${b.toDate},
+                                  data-checkedin=${b.actualCheckinDate != null ? b.actualCheckinDate : ''}">
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- GUEST VIEW -->
@@ -87,43 +147,98 @@
                     </div>
                     <button type="submit" class="btn">🔍 Search</button>
                 </form>
-
                 <div th:if="${error}" class="error-msg" th:text="${error}"></div>
             </div>
-
-            <!-- Guest Details -->
             <div th:if="${booking != null}" class="guest-details">
                 <h3>✅ Booking Details</h3>
-                <div class="detail-row">
-                    <span class="detail-label">Name</span>
-                    <span class="detail-value" th:text="${booking.name}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Mobile</span>
-                    <span class="detail-value" th:text="${booking.mobile}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Booking ID</span>
-                    <span class="detail-value" th:text="${booking.bookingId}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Room Type</span>
-                    <span class="detail-value" th:text="${booking.roomType}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">From Date</span>
-                    <span class="detail-value" th:text="${booking.fromDate}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">To Date</span>
-                    <span class="detail-value" th:text="${booking.toDate}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Status</span>
-                    <span class="detail-value" th:text="${booking.status}"></span>
-                </div>
+                <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value" th:text="${booking.name}"></span></div>
+                <div class="detail-row"><span class="detail-label">Mobile</span><span class="detail-value" th:text="${booking.mobile}"></span></div>
+                <div class="detail-row"><span class="detail-label">Booking ID</span><span class="detail-value" th:text="${booking.bookingId}"></span></div>
+                <div class="detail-row"><span class="detail-label">Room Type</span><span class="detail-value" th:text="${booking.roomType}"></span></div>
+                <div class="detail-row"><span class="detail-label">From Date</span><span class="detail-value" th:text="${booking.fromDate}"></span></div>
+                <div class="detail-row"><span class="detail-label">To Date</span><span class="detail-value" th:text="${booking.toDate}"></span></div>
+                <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value" th:text="${booking.status}"></span></div>
             </div>
         </div>
     </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="roomModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Room Details</h3>
+                <button class="modal-close-x" onclick="closeRoomModal()">✕</button>
+            </div>
+            <div class="modal-row"><span>Room Type</span><span id="modalType"></span></div>
+            <div class="modal-row"><span>Floor</span><span id="modalFloor"></span></div>
+            <div class="modal-row"><span>Current Status</span><span id="modalStatus"></span></div>
+            <div id="modalBookings"></div>
+            <a id="modalForceCheckout" class="force-checkout-link" style="display:none;">🚪 Force Checkout</a>
+            <button class="modal-close-btn" onclick="closeRoomModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        function openRoomModal(roomId) {
+            const number = document.getElementById('rn-' + roomId).textContent;
+            const type = document.getElementById('rt-' + roomId).textContent;
+            const floor = document.getElementById('rf-' + roomId).textContent;
+            const status = document.getElementById('rs-' + roomId).textContent;
+
+            document.getElementById('modalTitle').textContent = 'Room ' + number;
+            document.getElementById('modalType').textContent = type;
+            document.getElementById('modalFloor').textContent = 'Floor ' + floor;
+
+            const statusEl = document.getElementById('modalStatus');
+            if (status === 'occupied') { statusEl.innerHTML = '<span style="color:#ff4444; font-weight:700;">🔴 Occupied Now</span>'; }
+            else { statusEl.innerHTML = '<span style="color:#00cc00; font-weight:700;">✅ Available</span>'; }
+
+            const container = document.getElementById('modalBookings');
+            container.innerHTML = '';
+            const bookings = document.querySelectorAll('.bdata[data-room="' + roomId + '"]');
+
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="modal-no-bookings">No upcoming or current bookings.</div>';
+            } else {
+                const title = document.createElement('div');
+                title.style.cssText = 'color:#cc0000; font-weight:700; margin-top:16px; margin-bottom:6px; font-size:13px;';
+                title.textContent = 'Bookings (' + bookings.length + ')';
+                container.appendChild(title);
+
+                bookings.forEach((b, idx) => {
+                    const checkedIn = b.getAttribute('data-checkedin');
+                    const entry = document.createElement('div');
+                    entry.className = 'booking-entry';
+                    entry.innerHTML =
+                        '<div class="booking-entry-title">#' + (idx+1) + ' — ' + b.getAttribute('data-name') + '</div>' +
+                        '<div>📱 ' + b.getAttribute('data-mobile') + '</div>' +
+                        '<div>🎫 ' + b.getAttribute('data-bid') + '</div>' +
+                        '<div>📅 ' + b.getAttribute('data-from') + ' → ' + b.getAttribute('data-to') + '</div>' +
+                        (checkedIn ? '<div style="color:#00cc00;">✅ Checked-in: ' + checkedIn + '</div>'
+                                   : '<div style="color:#ffaa00;">⏳ Not checked in yet</div>');
+                    container.appendChild(entry);
+                });
+            }
+
+            const forceBtn = document.getElementById('modalForceCheckout');
+            if (status === 'occupied') {
+                forceBtn.style.display = 'block';
+                forceBtn.href = '/rooms/forceCheckout?roomId=' + roomId;
+            } else {
+                forceBtn.style.display = 'none';
+            }
+
+            document.getElementById('roomModal').classList.add('active');
+        }
+
+        function closeRoomModal() {
+            document.getElementById('roomModal').classList.remove('active');
+        }
+
+        document.getElementById('roomModal').addEventListener('click', function(e) {
+            if (e.target === this) closeRoomModal();
+        });
+    </script>
+    <div style="position:fixed; bottom:10px; right:14px; color:#666; font-size:11px; z-index:10;">Developed by Tanushree</div>
 </body>
 </html>

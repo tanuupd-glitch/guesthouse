@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface GuestRepository extends JpaRepository<Guest, Integer> {
     Optional<Guest> findByMobile(String mobile);
+    Optional<Guest> findByMobileAndReferenceCode(String mobile, String referenceCode);
 }

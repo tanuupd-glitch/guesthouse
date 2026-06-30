@@ -6,83 +6,201 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 
-        body { background-color: #1a1a1a; color: #ffffff; }
+        body {
+            background: radial-gradient(circle at top left, #2a0000 0%, #1a1a1a 40%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
 
         .navbar {
             background-color: #2a2a2a;
             border-bottom: 2px solid #cc0000;
-            padding: 15px 30px;
+            padding: 18px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 4px 20px rgba(204,0,0,0.15);
         }
 
-        .navbar h1 { color: #cc0000; font-size: 22px; }
+        .navbar h1 {
+            color: #ffffff;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar h1 span { color: #cc0000; }
 
         .navbar a {
             color: #ffffff;
             text-decoration: none;
             background-color: #cc0000;
-            padding: 8px 16px;
-            border-radius: 5px;
+            padding: 9px 20px;
+            border-radius: 6px;
             font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.2s;
         }
 
-        .navbar a:hover { background-color: #990000; }
+        .navbar a:hover { background-color: #990000; transform: translateY(-1px); }
 
-        .container { padding: 40px; }
+        .container { padding: 50px 40px; max-width: 1300px; margin: 0 auto; }
 
-        .welcome { font-size: 24px; margin-bottom: 30px; color: #ffffff; }
-        .welcome span { color: #cc0000; }
+        .welcome-block { margin-bottom: 45px; }
 
-        .cards {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
+        .welcome-eyebrow {
+            color: #ff6666;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
         }
 
-        .card {
-            background-color: #2a2a2a;
-            border: 1px solid #cc0000;
-            border-radius: 10px;
-            padding: 25px;
-            width: 200px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s;
-            text-decoration: none;
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
             color: #ffffff;
         }
 
-        .card:hover { transform: scale(1.05); background-color: #3a0000; }
+        .welcome-title span { color: #cc0000; }
 
-        .card .icon { font-size: 40px; margin-bottom: 10px; }
-        .card h3 { font-size: 16px; color: #cc0000; }
+        .welcome-sub {
+            color: #999;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .section-label {
+            color: #888;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #262626, #1f1f1f);
+            border: 1px solid #3a3a3a;
+            border-radius: 14px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #cc0000, #ff4d4d);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #cc0000;
+            box-shadow: 0 12px 30px rgba(204,0,0,0.25);
+        }
+
+        .card:hover::before { opacity: 1; }
+
+        .icon-badge {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(204,0,0,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .card:hover .icon-badge {
+            background: rgba(204,0,0,0.22);
+            transform: scale(1.08);
+        }
+
+        .card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .card p {
+            font-size: 12px;
+            color: #888;
+        }
     </style>
 </head>
 <body>
     <div class="navbar">
-        <h1>🏨 Guest House Management</h1>
+        <h1>🏨 Guest House <span>Management</span></h1>
         <a th:href="@{/logout}">Logout</a>
     </div>
 
     <div class="container">
-        <p class="welcome">Welcome to <span>Guest House Management System</span></p>
+
+        <div class="welcome-block">
+            <div class="welcome-eyebrow">Dashboard</div>
+            <div class="welcome-title">Welcome to <span>Guest House Management System</span></div>
+            <div class="welcome-sub">Manage bookings, check-ins, check-outs and rooms — all from one place.</div>
+        </div>
+
+        <div class="section-label">Quick Actions</div>
 
         <div class="cards">
             <a href="/booking" class="card">
-                <div class="icon">📋</div>
+                <div class="icon-badge">📋</div>
                 <h3>Booking</h3>
+                <p>Create a reservation</p>
+            </a>
+            <a href="/checkin" class="card">
+                <div class="icon-badge">🔑</div>
+                <h3>Check-In</h3>
+                <p>Guest arrival</p>
+            </a>
+            <a href="/checkout" class="card">
+                <div class="icon-badge">🚪</div>
+                <h3>Check-Out</h3>
+                <p>Guest departure + feedback</p>
             </a>
             <a href="/rooms" class="card">
-                <div class="icon">🛏️</div>
+                <div class="icon-badge">🛏️</div>
                 <h3>Rooms</h3>
+                <p>View room status</p>
             </a>
             <a href="/guests" class="card">
-                <div class="icon">👥</div>
+                <div class="icon-badge">👥</div>
                 <h3>Guest List</h3>
+                <p>All bookings & guests</p>
+            </a>
+            <a href="/feedback" class="card">
+                <div class="icon-badge">⭐</div>
+                <h3>Feedback</h3>
+                <p>Guest reviews & ratings</p>
             </a>
         </div>
+
     </div>
+    <div style="position:fixed; bottom:10px; right:14px; color:#666; font-size:11px; z-index:10;">Developed by Tanushree</div>
 </body>
 </html>

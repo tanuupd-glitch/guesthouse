@@ -1,7 +1,9 @@
 package com.guesthouse;
 
+import com.guesthouse.model.AdditionalGuest;
 import com.guesthouse.model.Booking;
 import com.guesthouse.model.Room;
+import com.guesthouse.repository.AdditionalGuestRepository;
 import com.guesthouse.repository.BookingRepository;
 import com.guesthouse.repository.RoomRepository;
 import com.guesthouse.service.EmailService;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 public class BookingController {
@@ -21,6 +24,9 @@ public class BookingController {
 
     @Autowired
     private BookingRepository bookingRepository;
+
+    @Autowired
+    private AdditionalGuestRepository additionalGuestRepository;
 
     @Autowired
     private EmailService emailService;
@@ -45,9 +51,15 @@ public class BookingController {
                                @RequestParam int noOfPersons,
                                @RequestParam String fromDate,
                                @RequestParam String toDate,
+                               @RequestParam(required = false) List<String> additionalGuestName,
+                               @RequestParam(required = false) List<String> additionalGuestAadhar,
                                Model model) {
 
-        List<Room> availableRooms = roomRepository.findByRoomTypeAndStatus(roomType, "available");
+        List<Integer> bookedRoomIds = bookingRepository.findOverlappingRoomIds(LocalDate.parse(fromDate), LocalDate.parse(toDate));
+        List<Room> allRoomsOfType = roomRepository.findByRoomType(roomType);
+        List<Room> availableRooms = allRoomsOfType.stream()
+                .filter(r -> !bookedRoomIds.contains(r.getId()))
+                .collect(Collectors.toList());
 
         Booking formData = new Booking();
         formData.setName(name);
@@ -67,6 +79,11 @@ public class BookingController {
 
         model.addAttribute("availableRooms", availableRooms);
         model.addAttribute("formData", formData);
+
+        String guestNamesJoined = additionalGuestName != null ? String.join("|", additionalGuestName) : "";
+        String guestAadharsJoined = additionalGuestAadhar != null ? String.join("|", additionalGuestAadhar) : "";
+        model.addAttribute("guestNamesJoined", guestNamesJoined);
+        model.addAttribute("guestAadharsJoined", guestAadharsJoined);
 
         if (availableRooms.isEmpty()) {
             model.addAttribute("error", "No rooms available for the selected type and dates.");
@@ -91,6 +108,8 @@ public class BookingController {
                                   @RequestParam int noOfPersons,
                                   @RequestParam String fromDate,
                                   @RequestParam String toDate,
+                                  @RequestParam(required = false, defaultValue = "") String additionalGuestNamesJoined,
+                                  @RequestParam(required = false, defaultValue = "") String additionalGuestAadharsJoined,
                                   Model model) {
 
         String bookingId = "GH" + System.currentTimeMillis();
@@ -116,13 +135,20 @@ public class BookingController {
 
         bookingRepository.save(booking);
 
-        Room room = roomRepository.findById(roomId).orElse(null);
-        if (room != null) {
-            room.setStatus("occupied");
-            roomRepository.save(room);
+        if (!additionalGuestNamesJoined.isEmpty()) {
+            String[] names = additionalGuestNamesJoined.split("\\|");
+            String[] aadhars = additionalGuestAadharsJoined.split("\\|");
+            for (int i = 0; i < names.length; i++) {
+                if (names[i] != null && !names[i].trim().isEmpty()) {
+                    AdditionalGuest guest = new AdditionalGuest();
+                    guest.setBookingId(bookingId);
+                    guest.setGuestName(names[i]);
+                    guest.setAadharNumber(i < aadhars.length ? aadhars[i] : "");
+                    additionalGuestRepository.save(guest);
+                }
+            }
         }
 
-        // Send confirmation email
         if (email != null && !email.isEmpty()) {
             emailService.sendBookingConfirmation(email, name, bookingId, roomType, fromDate, toDate);
         }

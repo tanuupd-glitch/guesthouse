@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Check-In - Guest House</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #1a1a1a; color: #ffffff; }
+        .navbar { background-color: #2a2a2a; border-bottom: 2px solid #cc0000; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #cc0000; font-size: 22px; }
+        .navbar a { color: #ffffff; text-decoration: none; background-color: #cc0000; padding: 8px 16px; border-radius: 5px; font-size: 14px; }
+        .navbar a:hover { background-color: #990000; }
+        .container { padding: 30px; max-width: 800px; margin: 0 auto; }
+        h2 { color: #cc0000; margin-bottom: 25px; font-size: 22px; border-bottom: 1px solid #cc0000; padding-bottom: 10px; }
+        .search-box { background-color: #2a2a2a; border: 1px solid #cc0000; border-radius: 10px; padding: 25px; margin-bottom: 20px; }
+        .search-row { display: flex; gap: 10px; }
+        input, select { padding: 10px 14px; background-color: #1a1a1a; border: 1px solid #555; border-radius: 6px; color: #ffffff; font-size: 14px; }
+        .search-row input { flex: 1; }
+        select option { background-color: #1a1a1a; }
+        .btn { padding: 10px 25px; background-color: #cc0000; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn:hover { background-color: #990000; }
+        .error-msg { background-color: #4a0000; color: #ff6666; padding: 10px; border-radius: 6px; margin-top: 15px; }
+
+        .booking-info { background-color: #2a2a2a; border: 1px solid #555; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+        .booking-info p { margin: 6px 0; font-size: 14px; color: #ccc; }
+        .booking-info span { color: #fff; font-weight: bold; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background-color: #2a2a2a; border: 1px solid #cc0000; border-radius: 10px; padding: 25px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: span 2; }
+        label { font-size: 13px; color: #aaaaaa; margin-bottom: 6px; }
+        input:focus, select:focus { outline: none; border-color: #cc0000; }
+
+        .success-msg { background-color: #1a3a1a; border: 1px solid #00cc00; border-radius: 8px; padding: 20px; margin-top: 20px; text-align: center; color: #00cc00; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏨 Guest House Management</h1>
+        <a th:href="@{/dashboard}">← Dashboard</a>
+    </div>
+
+    <div class="container">
+        <h2>🔑 Guest Check-In</h2>
+
+        <div th:if="${success}" class="success-msg">✅ Check-in completed successfully!</div>
+
+        <div th:if="${booking == null}" class="search-box">
+            <h3 style="margin-bottom:15px; color:#cc0000;">Find Booking</h3>
+            <form th:action="@{/checkin/search}" method="post">
+                <div class="search-row">
+                    <input type="text" name="searchValue" placeholder="Enter Booking ID or Mobile Number" required/>
+                    <button type="submit" class="btn">🔍 Search</button>
+                </div>
+            </form>
+            <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+        </div>
+
+        <div th:if="${booking != null}">
+            <div class="booking-info">
+                <p>Name: <span th:text="${booking.name}"></span></p>
+                <p>Mobile: <span th:text="${booking.mobile}"></span></p>
+                <p>Booking ID: <span th:text="${booking.bookingId}"></span></p>
+                <p>Room Type Requested: <span th:text="${booking.roomType}"></span></p>
+                <p>Expected From Date: <span th:text="${booking.fromDate}"></span></p>
+                <p>Expected To Date: <span th:text="${booking.toDate}"></span></p>
+            </div>
+
+            <form th:action="@{/checkin/confirm}" method="post">
+                <input type="hidden" name="bookingId" th:value="${booking.bookingId}"/>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Room *</label>
+                        <select name="roomId" required>
+                            <option value="">-- Select Room --</option>
+                            <option th:each="room : ${availableRooms}" th:value="${room.id}" th:text="${room.roomNumber} + ' - ' + ${room.roomType} + ' (Floor ' + ${room.floorNumber} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Days of Stay *</label>
+                        <input type="number" name="expectedDays" min="1" required placeholder="e.g. 3"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Luggage Details</label>
+                        <input type="text" name="luggageDetails" placeholder="e.g. 2 bags, 1 laptop bag"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Meals</label>
+                        <select name="meals">
+                            <option value="None">None</option>
+                            <option value="Breakfast Only">Breakfast Only</option>
+                            <option value="Breakfast & Dinner">Breakfast & Dinner</option>
+                            <option value="All Meals">All Meals</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Vehicle Number</label>
+                        <input type="text" name="vehicleNumber" placeholder="e.g. UP14AB1234"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Vehicle Type</label>
+                        <select name="vehicleType">
+                            <option value="">None</option>
+                            <option value="Car">Car</option>
+                            <option value="Bike">Bike</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Identity Proof Type *</label>
+                        <select name="idProofType" required>
+                            <option value="">-- Select --</option>
+                            <option value="Aadhar">Aadhar Card</option>
+                            <option value="PAN">PAN Card</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Driving License">Driving License</option>
+                            <option value="Voter ID">Voter ID</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Identity Proof Number *</label>
+                        <input type="text" name="idProofNumber" required placeholder="Enter ID number"/>
+                    </div>
+                    <div class="form-group full">
+                        <button type="submit" class="btn">✅ Complete Check-In</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div style="position:fixed; bottom:10px; right:14px; color:#666; font-size:11px; z-index:10;">Developed by Tanushree</div>
+</body>
+</html>

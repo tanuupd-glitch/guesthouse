@@ -47,6 +47,32 @@ public class Booking {
 
     private String status;
 
+    @Column(name = "actual_checkin_date")
+    private LocalDate actualCheckinDate;
+
+    @Column(name = "actual_checkout_date")
+    private LocalDate actualCheckoutDate;
+
+    @Column(name = "luggage_details")
+    private String luggageDetails;
+
+    private String meals;
+
+    @Column(name = "expected_days")
+    private Integer expectedDays;
+
+    @Column(name = "vehicle_number")
+    private String vehicleNumber;
+
+    @Column(name = "vehicle_type")
+    private String vehicleType;
+
+    @Column(name = "id_proof_type")
+    private String idProofType;
+
+    @Column(name = "id_proof_number")
+    private String idProofNumber;
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
@@ -100,4 +126,31 @@ public class Booking {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public LocalDate getActualCheckinDate() { return actualCheckinDate; }
+    public void setActualCheckinDate(LocalDate actualCheckinDate) { this.actualCheckinDate = actualCheckinDate; }
+
+    public LocalDate getActualCheckoutDate() { return actualCheckoutDate; }
+    public void setActualCheckoutDate(LocalDate actualCheckoutDate) { this.actualCheckoutDate = actualCheckoutDate; }
+
+    public String getLuggageDetails() { return luggageDetails; }
+    public void setLuggageDetails(String luggageDetails) { this.luggageDetails = luggageDetails; }
+
+    public String getMeals() { return meals; }
+    public void setMeals(String meals) { this.meals = meals; }
+
+    public Integer getExpectedDays() { return expectedDays; }
+    public void setExpectedDays(Integer expectedDays) { this.expectedDays = expectedDays; }
+
+    public String getVehicleNumber() { return vehicleNumber; }
+    public void setVehicleNumber(String vehicleNumber) { this.vehicleNumber = vehicleNumber; }
+
+    public String getVehicleType() { return vehicleType; }
+    public void setVehicleType(String vehicleType) { this.vehicleType = vehicleType; }
+
+    public String getIdProofType() { return idProofType; }
+    public void setIdProofType(String idProofType) { this.idProofType = idProofType; }
+
+    public String getIdProofNumber() { return idProofNumber; }
+    public void setIdProofNumber(String idProofNumber) { this.idProofNumber = idProofNumber; }
 }
